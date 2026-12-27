@@ -1,84 +1,83 @@
-/* Colors rows with input fields, leaves descriptions in default color */
+/* Settings page of Embed Pro Flickr. The rest comes from the WordPress admin styles */
 
-table {
-    border-collapse: collapse;
-    width: 100%;
-  }
-  
-  tr:nth-child(odd) {
-    background-color: #2196f32e;
-  }
-  
-  /* Styles internal links, to view which row did the page scrolled to */
-  
-  @keyframes blink {
-    from, to { background-color: transparent; }
-    50% { background-color: yellow; }
-  }
-  
-  th:target {
-    animation: blink 1s;
-  }
-  
-  
-  a[href^="#setting"]:hover {
-    text-decoration: underline;
-  }
-  
-  /* Smooth scrolling effect */
-  html {
-    scroll-behavior: smooth;
-  }
-  
-  /* Styles code blocks in the page bottom How It Works */
-  
-  pre.json {
-    background-color: #f5f5f5;
-    border: 1px solid #ddd;
-    padding: 10px;
-    overflow: auto;
-    font-family: "Courier New", Courier, monospace;
-    font-size: 14px;
-    color: #333;
-    white-space: pre-line;
-  }
-  
-  pre.html {
-    background-color: #f5f5f5;
-    border: 1px solid #ddd;
-    padding: 10px;
-    overflow: auto;
-    font-family: "Courier New", Courier, monospace;
-    font-size: 14px;
-    color: #333;
-    white-space: pre-line;
-  }
-  
-  pre.json {
-    background-color: #f5f5f5;
-    border: 1px solid #ddd;
-    padding: 10px;
-    overflow: auto;
-    font-family: "Courier New", Courier, monospace;
-    font-size: 14px;
-    color: #333;
-  }
-  pre.json .string {
-    color: #d14;
-  }
-  
-  pre.json .number {
-    color: #009;
-  }
-  
-  pre.json .boolean {
-    color: #d14;
-  }
-  
-  pre.json .null {
-    color: #666;
-  }
-  
-  pre.json .key {
-    color: #900;
-  }  
+.flickrembedpro-settings > p,
+.flickrembedpro-settings form > p,
+.flickrembedpro-settings .description,
+.flickrembedpro-settings .notice,
+.flickrembedpro-settings .large-text,
+.flickrembedpro-settings details {
+	max-width: 800px;
+}
+
+.flickrembedpro-settings .notice {
+	box-sizing: border-box;
+	margin: 15px 0;
+}
+
+.flickrembedpro-settings .notice ul {
+	list-style: disc;
+	margin-left: 1.5em;
+}
+
+.flickrembedpro-settings form h2 {
+	border-top: 1px solid #c3c4c7;
+	margin-top: 2em;
+	padding-top: 1.5em;
+}
+
+/* Long code samples go to the next line instead of widening the page */
+.flickrembedpro-settings code {
+	overflow-wrap: anywhere;
+}
+
+/* Shows which option an internal link leads to. The offset keeps it below the admin bar */
+.flickrembedpro-settings tr,
+.flickrembedpro-settings details {
+	scroll-margin-top: 46px;
+}
+
+.flickrembedpro-settings tr:target {
+	animation: flickrembedpro-highlight 2s;
+}
+
+@keyframes flickrembedpro-highlight {
+	from { background-color: #fcf0b5; }
+	to { background-color: transparent; }
+}
+
+/* Collapsible section */
+
+.flickrembedpro-settings details {
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	box-sizing: border-box;
+	margin: 2em 0;
+}
+
+.flickrembedpro-settings summary {
+	cursor: pointer;
+	font-size: 14px;
+	font-weight: 600;
+	padding: 12px 16px;
+}
+
+.flickrembedpro-settings summary:hover {
+	background: #f6f7f7;
+}
+
+.flickrembedpro-settings details[open] summary {
+	border-bottom: 1px solid #c3c4c7;
+}
+
+.flickrembedpro-details {
+	padding: 4px 16px 12px;
+}
+
+.flickrembedpro-details pre {
+	background: #f6f7f7;
+	border: 1px solid #dcdcde;
+	font-size: 12px;
+	overflow-wrap: anywhere;
+	padding: 10px;
+	white-space: pre-wrap;
+}

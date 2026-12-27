@@ -1,9 +1,11 @@
 === Embed Pro Flickr ===
 Contributors: jbd7
-Tags: flickr, embed, oembed, responsive, srcset, image, photo, customize, block, sizes, images, figure, caching, art direction
-Tested up to: 6.2
-Stable tag: 1.0
-License: GPLv3
+Tags: flickr, embed, oembed, responsive, srcset
+Requires at least: 5.0
+Tested up to: 7.2
+Requires PHP: 7.3
+Stable tag: 1.1
+License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Donate link: https://www.buymeacoffee.com/jbd7
 
@@ -20,7 +22,7 @@ Expected impact:
 
 *  Faster page load: visitors are only served the smallest image size necessary for their screen  
 *  More visually appealing: higher resolution images are made available to the browser, for example to visitors with Retina screens, thanks to the image sizes already processed by Flickr 
-*  Ensures visual consistency between images embedded manually from Flickr, images embedded using the Caption shortcode and images embedded using the Flick Embed block
+*  Ensures visual consistency between images embedded manually from Flickr, images embedded using the Caption shortcode and images embedded using the Flickr Embed block
 *  Increased SEO by automatically using Flickr metadata to set titles and captions
 
 
@@ -37,11 +39,11 @@ Plugin features:
 *  Responsify caption shortcodes with fixed width, used in older version of WordPress
 
 
-Plugin chracteristics:
+Plugin characteristics:
 
 *  Does NOT create new image sizes
-*  Does NOT modify the database to operate. However, for debugging purposes, it can clear up cached oEmbed meta_keys in `wp_postmeta` faster than the 24-hour default
-*  Lightweight (one single PHP page)
+*  Does NOT modify your posts. Besides its settings, it only saves, for up to a month, whether Flickr has the 1024px version of a photo (transients). For debugging purposes, it can refresh the cached oEmbed meta_keys in `wp_postmeta`, which WordPress usually keeps without limit
+*  Lightweight (one single PHP file)
 *  Has no visible component on the front end
 *  Does not increase the site response time, provided a caching plugin is used
 
@@ -63,6 +65,17 @@ or
 To configure plugin, go to 'Settings' -> 'Embed Pro Flickr' from the WordPress dashboard
 
 
+== External services ==
+
+This plugin works with photos hosted on Flickr.
+
+*  When WordPress displays a Flickr Embed block, WordPress itself asks Flickr for the photo, with or without this plugin.
+*  If option [2] is set to link to the 1024px version, your server also asks Flickr (live.staticflickr.com) whether that version of the photo exists. Only the address of the photo is sent, and the answer is kept for up to a month.
+*  Visitors' browsers load the photos directly from Flickr, which receives their IP address and browser details, as with any embedded photo.
+
+[Flickr terms of use](https://www.flickr.com/help/terms), [Flickr privacy policy](https://www.flickr.com/help/privacy)
+
+
 == Screenshots ==
 
 1. Example of visible changes when using Embed Pro Flickr
@@ -71,6 +84,18 @@ To configure plugin, go to 'Settings' -> 'Embed Pro Flickr' from the WordPress d
 
 
 == Changelog ==
+
+= 1.1 (20261227) =
+* Tested with WordPress 7.2
+* Fixed text and photos disappearing from old posts with option [51], when a paragraph had a photo and text, or several photos
+* Fixed empty captions with option [5] when the photo title contains "&"
+* Fixed an `<?xml ...>` tag left in the content of posts
+* Fixed PHP 8 warnings
+* Option [2]: the link to the 1024px version is only used if Flickr has it, and Flickr is no longer asked at each page view
+* Options [7] and [53]: also work when the value is entered as `sizes="..."`
+* Option [91]: debug messages no longer appear inside the content or on admin pages
+* Security: settings are sanitized when saved, and the plugin file can't be opened directly
+* Clearer settings page, also on phones, which says who each option is for, with corrected explanations on how Flickr Embed blocks work
 
 = 1.0 (20230401) = 
 * Initial release, tested with WordPress 6.2
