@@ -41,17 +41,10 @@
 	}
 
 
-	// Returns the API key of option [12], or the one of the GeoFlickr plugin if it is blank
-	function flickrembedpro_picker_api_key() {
-		$key = trim( (string) get_option( 'flickrembedpro_flickrapikey' ) );
-		return '' !== $key ? $key : trim( (string) get_option( 'geoflickr_flickrapikey' ) );
-	}
-
-
 	// Options [11] and [12], shown in the settings page of the plugin
 	function flickrembedpro_picker_settings() {
 		$account = trim( (string) get_option( 'flickrembedpro_flickraccount' ) );
-		$own_key = trim( (string) get_option( 'flickrembedpro_flickrapikey' ) );
+		$key     = trim( (string) get_option( 'flickrembedpro_flickrapikey' ) );
 		$user    = '' !== $account ? flickrembedpro_picker_user() : null;
 		?>
 				<h2 id="flickrembedpro-picker">Flickr photo picker</h2>
@@ -72,11 +65,8 @@
 					<tr id="setting12">
 						<th scope="row"><label for="flickrembedpro_flickrapikey">[12] Flickr API key</label></th>
 						<td>
-							<input type="password" class="regular-text code" id="flickrembedpro_flickrapikey" name="flickrembedpro_flickrapikey" autocomplete="new-password" value="<?php echo esc_attr( $own_key ); ?>" />
-							<?php if ( '' === $own_key && '' !== flickrembedpro_picker_api_key() ) : ?>
-								<p class="flickrembedpro-picker-status">The key saved in the settings of GeoFlickr is used.</p>
-							<?php endif; ?>
-							<p class="description">Identifies your website when it asks Flickr for your photos. Find your key, or request one, in the <a target="_blank" rel="noopener" href="https://www.flickr.com/services/apps/by/me">App Garden</a> of Flickr. Enter the key, not the secret. If you use the plugin GeoFlickr, leave this blank to use the same key.</p>
+							<input type="password" class="regular-text code" id="flickrembedpro_flickrapikey" name="flickrembedpro_flickrapikey" autocomplete="new-password" value="<?php echo esc_attr( $key ); ?>" />
+							<p class="description">Identifies your website when it asks Flickr for your photos. Find your key, or request one, in the <a target="_blank" rel="noopener" href="https://www.flickr.com/services/apps/by/me">App Garden</a> of Flickr. Enter the key, not the secret. The picker does not work without it.</p>
 							<p class="description">This product uses the Flickr API but is not endorsed or certified by SmugMug, Inc.</p>
 						</td>
 					</tr>
@@ -94,9 +84,9 @@
 
 	/* Asks the Flickr API. Returns its answer as an array, or a WP_Error with a message that can be shown to the author */
 	function flickrembedpro_picker_ask_flickr( $method, $arguments = array() ) {
-		$key = flickrembedpro_picker_api_key();
+		$key = trim( (string) get_option( 'flickrembedpro_flickrapikey' ) );
 		if ( '' === $key ) {
-			return new WP_Error( 'flickrembedpro_settings', __( 'The Flickr API key is missing in the settings of Embed Pro Flickr.', 'embed-pro-flickr' ), array( 'status' => 400 ) );
+			return new WP_Error( 'flickrembedpro_settings', __( 'Enter your Flickr API key in option [12] of the settings of Embed Pro Flickr.', 'embed-pro-flickr' ), array( 'status' => 400 ) );
 		}
 
 		// The key is sent in the body and not in the address, as addresses often end up in logs
@@ -137,7 +127,7 @@
 	function flickrembedpro_picker_user() {
 		$account = trim( (string) get_option( 'flickrembedpro_flickraccount' ) );
 		if ( '' === $account ) {
-			return new WP_Error( 'flickrembedpro_settings', __( 'Your Flickr account is missing in the settings of Embed Pro Flickr.', 'embed-pro-flickr' ), array( 'status' => 400 ) );
+			return new WP_Error( 'flickrembedpro_settings', __( 'Enter your Flickr account in option [11] of the settings of Embed Pro Flickr.', 'embed-pro-flickr' ), array( 'status' => 400 ) );
 		}
 
 		// The id of an account never changes, so Flickr is only asked once a month
