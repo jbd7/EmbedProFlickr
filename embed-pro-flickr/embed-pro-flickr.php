@@ -28,6 +28,10 @@
 	}
 
 
+	// Flickr photo picker of the block editor, options [11] and [12]
+	require_once __DIR__ . '/picker/picker.php';
+
+
 	add_action( 'admin_enqueue_scripts', 'flickrembedpro_admin_enqueue_styles' );
 	// Load CSS styles for the admin page
 	function flickrembedpro_admin_enqueue_styles($hook) {
@@ -139,6 +143,7 @@
 				<p><strong>Which options do you need?</strong> All options are off after a new installation. Turn on the ones that match your website:</p>
 				<ul>
 					<li><strong>You add photos with the Flickr Embed block:</strong> see options <a href="#setting01">[1] to [5]</a>. Start with [2] if a click on a photo should open your lightbox instead of Flickr.</li>
+					<li><strong>You want to browse your Flickr photos while you write:</strong> set up the <a href="#flickrembedpro-picker">photo picker</a>.</li>
 					<li><strong>You want sharp photos on all screens:</strong> turn on option <a href="#setting06">[6]</a>. It works with new and old posts.</li>
 					<li><strong>You inserted Flickr images before Gutenberg</strong>, the block editor of WordPress 5.0 (December 2018), or you still use the classic editor: see options <a href="#setting51">[51] and [52]</a>.</li>
 				</ul>
@@ -226,6 +231,8 @@
 						</td>
 					</tr>
 				</table>
+
+				<?php flickrembedpro_picker_settings(); ?>
 
 				<h2>Posts from before Gutenberg</h2>
 				<p>For blogs that inserted Flickr images before Gutenberg, the block editor of WordPress 5.0 (December 2018), or that still use the classic editor. Options [51] and [52] make these images look like the ones in blocks. If you have always used blocks, you do not need them.</p>

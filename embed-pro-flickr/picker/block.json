@@ -1,0 +1,18 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "embed-pro-flickr/picker",
+	"title": "Flickr photo picker",
+	"category": "embed",
+	"icon": "images-alt2",
+	"description": "Browse your Flickr photos and albums, and insert one or several photos.",
+	"keywords": [ "flickr", "photo", "album", "gallery", "embed pro" ],
+	"textdomain": "embed-pro-flickr",
+	"supports": {
+		"html": false,
+		"reusable": false,
+		"customClassName": false
+	},
+	"editorScript": "file:./picker.js",
+	"editorStyle": "file:./picker.css"
+}
