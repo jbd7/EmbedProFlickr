@@ -215,6 +215,8 @@
 				providerNameSlug: 'flickr',
 				responsive: true,
 				// The author can see, change or remove it. Captions are HTML, so the characters & and < of a title are encoded
+				// The class tells option [5] to leave the caption alone, so that a removed caption stays removed
+				className: 'fep-own-caption',
 				caption: wp.escapeHtml.escapeHTML( photo.title.trim() ),
 			} ) ) );
 		}

@@ -213,6 +213,7 @@
 								<label><input type="radio" name="flickrembedpro_insertflickrpagelinkincaption" value="2" <?php checked( '2', $caption_choice ); ?> /> Yes, with a link to the Flickr photo page</label>
 							</fieldset>
 							<p class="description">Only used when the block has no caption of its own. The caption has the class <code>fep-caption</code>.</p>
+							<p class="description">Blocks with the class <code>fep-own-caption</code> are skipped, so that they can have no caption. The <a href="#flickrembedpro-picker">photo picker</a> adds it to its photos, and you can add it to others in the "Advanced" section of the block.</p>
 							<p class="description">If you also use <a href="#setting02">option [2]</a>, choose the caption with a link, to respect <a target="_blank" rel="noopener" href="https://www.flickrhelp.com/hc/en-us/articles/4404078014356-Share-or-embed-Flickr-photos-albums">Flickr's T&amp;Cs</a>.</p>
 						</td>
 					</tr>
@@ -923,6 +924,11 @@ https://www.flickr.com/photos/197789480@N05/52722444862
 					
 					# Only continue if the parent is a <figure> and we have a valid URL and Title
 					if ( ! flickrembedpro_is_tag($wrapper, 'figure') || '' == $flickrphotopage || '' == $flickrtitle ) {
+						continue;
+					}
+
+					// Photos added with the photo picker only have the caption written in the editor, or none
+					if ( in_array( 'fep-own-caption', preg_split( '/\s+/', $wrapper->getAttribute('class') ), true ) ) {
 						continue;
 					}
 
