@@ -212,8 +212,8 @@
 								<label><input type="radio" name="flickrembedpro_insertflickrpagelinkincaption" value="1" <?php checked( '1', $caption_choice ); ?> /> Yes, without link</label><br>
 								<label><input type="radio" name="flickrembedpro_insertflickrpagelinkincaption" value="2" <?php checked( '2', $caption_choice ); ?> /> Yes, with a link to the Flickr photo page</label>
 							</fieldset>
-							<p class="description">Only used when the block has no caption of its own. The caption has the class <code>fep-caption</code>.</p>
-							<p class="description">Blocks with the class <code>fep-own-caption</code> are skipped, so that they can have no caption. The <a href="#flickrembedpro-picker">photo picker</a> adds it to its photos, and you can add it to others in the "Advanced" section of the block.</p>
+							<p class="description">Only used when the block has no caption of its own. The caption has the class <code>epf-caption</code>.</p>
+							<p class="description">Blocks with the class <code>epf-own-caption</code> are skipped, so that they can have no caption. The <a href="#flickrembedpro-picker">photo picker</a> adds it to its photos, and you can add it to others in the "Advanced" section of the block.</p>
 							<p class="description">If you also use <a href="#setting02">option [2]</a>, choose the caption with a link, to respect <a target="_blank" rel="noopener" href="https://www.flickrhelp.com/hc/en-us/articles/4404078014356-Share-or-embed-Flickr-photos-albums">Flickr's T&amp;Cs</a>.</p>
 						</td>
 					</tr>
@@ -228,7 +228,7 @@
 							<label><input type="checkbox" name="flickrembedpro_addsrcsetandsizes" value="1" <?php checked( 1, get_option('flickrembedpro_addsrcsetandsizes') ); ?> /> Let browsers choose the best size of Flickr images</label>
 							<p class="description">Small screens get a light image, large and high-resolution screens get a sharp one. Without this option, all visitors get the same file.</p>
 							<p class="description">Adds the <code>srcset</code> and <code>sizes</code> attributes. <code>srcset</code> lists the images of 240px, 320px, 400px, 500px, 640px, 800px and 1024px, which are <a target="_blank" rel="noopener" href="https://www.flickr.com/services/api/misc.urls.html">sizes offered by Flickr</a>. Larger sizes are not offered in this plugin. <code>sizes</code> comes from <a href="#setting07">option [7]</a>.</p>
-							<p class="description">These images have the class <code>fep-responsified</code>, which you can target with custom CSS. <a target="_blank" rel="noopener" href="https://medium.com/@woutervanderzee/responsive-images-with-srcset-and-sizes-fc434845e948">Read more</a> about <code>srcset</code> and <code>sizes</code>, or see the <a target="_blank" rel="noopener" href="https://html.spec.whatwg.org/multipage/images.html#introduction-3">HTML standard</a>.</p>
+							<p class="description">These images have the class <code>epf-responsified</code>, which you can target with custom CSS. <a target="_blank" rel="noopener" href="https://medium.com/@woutervanderzee/responsive-images-with-srcset-and-sizes-fc434845e948">Read more</a> about <code>srcset</code> and <code>sizes</code>, or see the <a target="_blank" rel="noopener" href="https://html.spec.whatwg.org/multipage/images.html#introduction-3">HTML standard</a>.</p>
 						</td>
 					</tr>
 					<tr id="setting07">
@@ -264,7 +264,7 @@
 						<th scope="row">[51] Images without a caption</th>
 						<td>
 							<label><input type="checkbox" name="flickrembedpro_wraploneimgtagsinfiguretags" value="1" <?php checked( 1, get_option('flickrembedpro_wraploneimgtagsinfiguretags') ); ?> /> Display old images without a caption like images in blocks</label>
-							<p class="description">Before Gutenberg, WordPress placed images in a paragraph: <code>&lt;p&gt;&lt;a&gt;&lt;img&gt;&lt;/a&gt;&lt;/p&gt;</code>. This option serves them as <code>&lt;figure&gt;&lt;a&gt;&lt;img&gt;&lt;/a&gt;&lt;/figure&gt;</code>, as blocks do. The <code>figure</code> has the class <code>img-fep-legacy</code>.</p>
+							<p class="description">Before Gutenberg, WordPress placed images in a paragraph: <code>&lt;p&gt;&lt;a&gt;&lt;img&gt;&lt;/a&gt;&lt;/p&gt;</code>. This option serves them as <code>&lt;figure&gt;&lt;a&gt;&lt;img&gt;&lt;/a&gt;&lt;/figure&gt;</code>, as blocks do. The <code>figure</code> has the class <code>img-epf-legacy</code>.</p>
 							<p class="description">Text in the same paragraph is kept, and images in the middle of a sentence are not changed.</p>
 						</td>
 					</tr>
@@ -273,7 +273,7 @@
 						<td>
 							<label><input type="checkbox" name="flickrembedpro_responsifycaptionshortcodes" value="1" <?php checked( 1, get_option('flickrembedpro_responsifycaptionshortcodes') ); ?> /> Display old images with a caption like images in blocks</label>
 							<p class="description">Before Gutenberg, WordPress saved captions with a fixed width, such as <code>[caption width="500"]&lt;a ...&gt;&lt;img ...&gt;&lt;/a&gt; Caption [/caption]</code>. This option removes the fixed width and height, so that these images can fill the width of your posts, and you can style them with CSS.</p>
-							<p class="description">The <code>figure</code> has the classes <code>wp-block-image wp-caption-fep-legacy aligncenter</code>, and the <code>figcaption</code> the classes <code>wp-element-caption wp-caption-text-fep-legacy</code>.</p>
+							<p class="description">The <code>figure</code> has the classes <code>wp-block-image wp-caption-epf-legacy aligncenter</code>, and the <code>figcaption</code> the classes <code>wp-element-caption wp-caption-text-epf-legacy</code>.</p>
 						</td>
 					</tr>
 				</table>
@@ -549,10 +549,10 @@ https://www.flickr.com/photos/197789480@N05/52722444862
 	   For example, 0.45 for 361 x 800. Returns 1 when the size is unknown */
 	function flickrembedpro_get_width_ratio( $image ) {
 		// Option [52] removes the width and height, and keeps them in this attribute
-		$size   = explode( 'x', $image->getAttribute('data-fep-size') );
+		$size   = explode( 'x', $image->getAttribute('data-epf-size') );
 		$width  = 2 === count( $size ) ? $size[0] : $image->getAttribute('width');
 		$height = 2 === count( $size ) ? $size[1] : $image->getAttribute('height');
-		$image->removeAttribute('data-fep-size');
+		$image->removeAttribute('data-epf-size');
 
 		// Only pixels can be compared, unlike "100%" or "auto"
 		if ( ! preg_match( '/^\s*\d+(px)?\s*$/i', $width ) || ! preg_match( '/^\s*\d+(px)?\s*$/i', $height ) || (int) $width < 1 ) {
@@ -641,7 +641,7 @@ https://www.flickr.com/photos/197789480@N05/52722444862
 				if ( '3' === $replacewithjpg ) {
 					if ($flickra->hasAttribute('href') ) {
 						$flickra->removeAttribute('href');
-						$flickra->setAttribute('data-fep-removed', '');
+						$flickra->setAttribute('data-epf-removed', '');
 					}
 					flickrembedpro_consolelog("Removing a href for URL " . $url);
 				} else {
@@ -650,7 +650,7 @@ https://www.flickr.com/photos/197789480@N05/52722444862
 						$newhref = flickrembedpro_get_large_url($newhref);
 					}
 					$flickra->setAttribute('href', $newhref);
-					$flickra->setAttribute('data-fep-replaced', '');
+					$flickra->setAttribute('data-epf-replaced', '');
 					flickrembedpro_consolelog("Replacing a href for URL " . $url . " with href ". $newhref);
 				}
 			
@@ -668,7 +668,7 @@ https://www.flickr.com/photos/197789480@N05/52722444862
 			/* Process option [4], Open the Flickr photo page in a new tab */
 			if ( get_option('flickrembedpro_openphotopageinnewtab' ) && $flickra ) {
 				$flickra->setAttribute('target', '_blank');
-				$flickra->setAttribute('data-fep-newtab', '');
+				$flickra->setAttribute('data-epf-newtab', '');
 				flickrembedpro_consolelog("Making URL open in a new tab for URL " . $url);
 			}
 			
@@ -737,7 +737,7 @@ https://www.flickr.com/photos/197789480@N05/52722444862
 						continue;
 					}
 					$figure = $dom->createElement('figure');
-					$figure->setAttribute('class', trim($image->getAttribute('class') . ' img-fep-legacy')); # Give figure same class as img
+					$figure->setAttribute('class', trim($image->getAttribute('class') . ' img-epf-legacy')); # Give figure same class as img
 					$image->setAttribute('class', ''); # Remove img class
 					$image->setAttribute('height', ''); # Remove img height
 					$image->setAttribute('width', '100%'); # Remove img width
@@ -787,7 +787,7 @@ https://www.flickr.com/photos/197789480@N05/52722444862
 	/* Module for option [6]. With block themes, WordPress adds "auto" to the "sizes" of images loaded late, after this plugin has run.
 	   Browsers then show images without a height, such as those of options [51] and [52], with a height of 1500px */
 	function flickrembedpro_remove_auto_sizes( $img ) {
-		if ( false === strpos( $img, 'fep-responsified' ) ) {
+		if ( false === strpos( $img, 'epf-responsified' ) ) {
 			return $img;
 		}
 		return preg_replace( '/(\ssizes=["\'])auto\s*,\s*/i', '$1', $img );
@@ -798,11 +798,11 @@ https://www.flickr.com/photos/197789480@N05/52722444862
 	   This is the single place that decides how Flickr photos fill the text column. The theme decides the width of the column */
 	function flickrembedpro_enqueue_width_styles() {
 		$css = '
-			figure.fep-fill, figure.fep-fill > figcaption, figure.fep-fill a:has(> img), figure.fep-fill img { display: block; }
-			figure.fep-fill img { width: 100%; max-width: 100%; height: auto; }
-			/* Upright photos fit the window: 140px are kept for the header of the theme and the caption, and a theme can set --fep-max-height.
+			figure.epf-fill, figure.epf-fill > figcaption, figure.epf-fill a:has(> img), figure.epf-fill img { display: block; }
+			figure.epf-fill img { width: 100%; max-width: 100%; height: auto; }
+			/* Upright photos fit the window: 140px are kept for the header of the theme and the caption, and a theme can set --epf-max-height.
 			   The width is this height multiplied by the shape of the photo. The figure gets it, so that the caption is as wide as the photo */
-			figure.fep-upright { width: min(100%, calc(var(--fep-max-height, min(800px, 100vh - 140px)) * var(--fep-ratio))); margin-left: auto; margin-right: auto; }
+			figure.epf-upright { width: min(100%, calc(var(--epf-max-height, min(800px, 100vh - 140px)) * var(--epf-ratio))); margin-left: auto; margin-right: auto; }
 		';
 		wp_register_style( 'flickrembedpro_width', false, array(), (string) filemtime( __FILE__ ) );
 		wp_enqueue_style( 'flickrembedpro_width' );
@@ -843,13 +843,13 @@ https://www.flickr.com/photos/197789480@N05/52722444862
 			}
 		}
 
-		$classes[] = 'fep-fill';
+		$classes[] = 'epf-fill';
 		// Upright photos of old posts, wrapped by options [51] and [52], stay as wide as the text
-		$is_legacy = array_intersect( $classes, array( 'img-fep-legacy', 'wp-caption-fep-legacy' ) );
+		$is_legacy = array_intersect( $classes, array( 'img-epf-legacy', 'wp-caption-epf-legacy' ) );
 		if ( $ratio < 1 && ! $is_legacy && '1' === flickrembedpro_sanitize_width_choice( get_option('flickrembedpro_photowidth') ) ) {
-			$classes[] = 'fep-upright';
+			$classes[] = 'epf-upright';
 			// number_format() always writes a dot, unlike a conversion to text in old PHP versions with some languages
-			$figure->setAttribute( 'style', '--fep-ratio: ' . number_format( $ratio, 4, '.', '' ) . '; ' . $figure->getAttribute('style') );
+			$figure->setAttribute( 'style', '--epf-ratio: ' . number_format( $ratio, 4, '.', '' ) . '; ' . $figure->getAttribute('style') );
 		}
 		$figure->setAttribute( 'class', trim( implode( ' ', $classes ) ) );
 		return true;
@@ -928,7 +928,7 @@ https://www.flickr.com/photos/197789480@N05/52722444862
 					}
 
 					// Photos added with the photo picker only have the caption written in the editor, or none
-					if ( in_array( 'fep-own-caption', preg_split( '/\s+/', $wrapper->getAttribute('class') ), true ) ) {
+					if ( in_array( 'epf-own-caption', preg_split( '/\s+/', $wrapper->getAttribute('class') ), true ) ) {
 						continue;
 					}
 
@@ -942,7 +942,7 @@ https://www.flickr.com/photos/197789480@N05/52722444862
 
 					// The figure element does not have a figcaption, create one. The title is added as text, as createElement() fails with characters such as &
 					$caption = $dom->createElement('figcaption');
-					$caption->setAttribute('class', 'wp-element-caption fep-caption');
+					$caption->setAttribute('class', 'wp-element-caption epf-caption');
 					$title = $dom->createTextNode($flickrtitle);
 					if ( '2' === $insertcaption ) {
 						// Add hyperlink to Flickr photo page on caption 
@@ -1006,7 +1006,7 @@ https://www.flickr.com/photos/197789480@N05/52722444862
 
 					$image->setAttribute('sizes', $srcsizes);
 					$image->setAttribute('srcset', $srcset);
-					$image->setAttribute('class', trim($image->getAttribute('class') . ' fep-responsified'));
+					$image->setAttribute('class', trim($image->getAttribute('class') . ' epf-responsified'));
 					
 					flickrembedpro_consolelog("Attached srcset and sizes for " . $src);
 					$imagessrcset++;
@@ -1062,7 +1062,7 @@ https://www.flickr.com/photos/197789480@N05/52722444862
 			if ( get_option('flickrembedpro_addsrcsetandsizes') ) {
 				$content = preg_replace_callback('/<img(?=\s)[^>]*>/i', function( $img ) {
 					if ( preg_match('/\swidth\s*=\s*[\'"]?\s*(\d+)(?:px)?\s*[\'"\s\/>]/i', $img[0], $width) && preg_match('/\sheight\s*=\s*[\'"]?\s*(\d+)(?:px)?\s*[\'"\s\/>]/i', $img[0], $height) ) {
-						return '<img data-fep-size="' . $width[1] . 'x' . $height[1] . '"' . substr($img[0], 4);
+						return '<img data-epf-size="' . $width[1] . 'x' . $height[1] . '"' . substr($img[0], 4);
 					}
 					return $img[0];
 				}, $content);
@@ -1077,9 +1077,9 @@ https://www.flickr.com/photos/197789480@N05/52722444862
 			flickrembedpro_consolelog("Responsified caption shortcode for id (" . $atts['id'] . ") and caption (" . $atts['caption'] . ")");
 
 			// WordPress has already cleaned the caption, in img_caption_shortcode()
-			return '<figure ' . $id . 'class="wp-block-image wp-caption-fep-legacy aligncenter">'
+			return '<figure ' . $id . 'class="wp-block-image wp-caption-epf-legacy aligncenter">'
 			. do_shortcode( $content ) . '<figcaption ' . $capid 
-			. 'class="wp-element-caption wp-caption-text-fep-legacy">' . $atts['caption'] . '</figcaption></figure>';
+			. 'class="wp-element-caption wp-caption-text-epf-legacy">' . $atts['caption'] . '</figcaption></figure>';
 			/* aligncenter as a class ensures that the margin-top of photos is 10px consistent with Gutenberg blocks*/
 			
 		}

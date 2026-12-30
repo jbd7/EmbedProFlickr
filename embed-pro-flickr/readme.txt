@@ -92,8 +92,9 @@ This plugin works with photos hosted on Flickr.
 
 = Unreleased =
 * New: Flickr photo picker, a block to browse your public Flickr photos and albums and insert one or several photos, with their Flickr title as a caption that you can edit or remove
-* Option [5] skips blocks with the class `fep-own-caption`, which the photo picker adds, so that a photo can have no caption
+* Option [5] skips blocks with the class `epf-own-caption`, which the photo picker adds, so that a photo can have no caption
 * New options [11] and [12]: your Flickr account and API key, for the photo picker
+* Changed: the CSS classes and `data-` attributes of this plugin now contain `epf` instead of `fep`. If your custom CSS uses `fep-caption`, `fep-responsified`, `img-fep-legacy`, `wp-caption-fep-legacy` or `wp-caption-text-fep-legacy`, replace `fep` with `epf` in it
 * New option [8]: Flickr photos as wide as the text, with a choice for upright photos. Off by default
 * Fixed upright photos looking soft with option [6]: their widths in `srcset` were too large, so browsers chose a file that was too small
 * Fixed old photos shown 1500px high with option [6] in block themes, when options [51] or [52] had removed their height
