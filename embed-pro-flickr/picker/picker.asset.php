@@ -7,6 +7,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 return array(
-	'dependencies' => array( 'wp-api-fetch', 'wp-block-editor', 'wp-blocks', 'wp-components', 'wp-data', 'wp-element', 'wp-i18n', 'wp-url' ),
+	'dependencies' => array( 'wp-api-fetch', 'wp-block-editor', 'wp-blocks', 'wp-components', 'wp-data', 'wp-element', 'wp-escape-html', 'wp-i18n', 'wp-url' ),
 	'version'      => (string) filemtime( __DIR__ . '/picker.js' ),
 );

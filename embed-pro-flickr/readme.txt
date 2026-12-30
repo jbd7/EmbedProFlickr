@@ -91,7 +91,7 @@ This plugin works with photos hosted on Flickr.
 == Changelog ==
 
 = Unreleased =
-* New: Flickr photo picker, a block to browse your public Flickr photos and albums and insert one or several photos
+* New: Flickr photo picker, a block to browse your public Flickr photos and albums and insert one or several photos, with their Flickr title as a caption that you can edit
 * New options [11] and [12]: your Flickr account and API key, for the photo picker
 * New option [8]: Flickr photos as wide as the text, with a choice for upright photos. Off by default
 * Fixed upright photos looking soft with option [6]: their widths in `srcset` were too large, so browsers chose a file that was too small

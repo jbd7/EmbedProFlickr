@@ -208,12 +208,14 @@
 		}, [] );
 
 		function insertPhotos( photos ) {
-			// The same block as when the address of a photo is pasted in the editor
+			// The same block as when the address of a photo is pasted in the editor, with the Flickr title as its caption
 			replaceBlocks( clientId, photos.map( ( photo ) => wp.blocks.createBlock( 'core/embed', {
 				url: photo.url,
 				type: 'photo',
 				providerNameSlug: 'flickr',
 				responsive: true,
+				// The author can see, change or remove it. Captions are HTML, so the characters & and < of a title are encoded
+				caption: wp.escapeHtml.escapeHTML( photo.title.trim() ),
 			} ) ) );
 		}
 

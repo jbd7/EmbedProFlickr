@@ -48,7 +48,7 @@
 		$user    = '' !== $account ? flickrembedpro_picker_user() : null;
 		?>
 				<h2 id="flickrembedpro-picker">Flickr photo picker</h2>
-				<p>For photographers who write in the block editor. Add the block "Flickr photo picker" to a post, for example by typing <code>/flickr</code>, to browse your photos and albums and insert one or several photos. They become ordinary Flickr Embed blocks. Needs WordPress 6.3 or later.</p>
+				<p>For photographers who write in the block editor. Add the block "Flickr photo picker" to a post, for example by typing <code>/flickr</code>, to browse your photos and albums and insert one or several photos. They become ordinary Flickr Embed blocks, with their Flickr title as a caption that you can edit. Needs WordPress 6.3 or later.</p>
 				<table class="form-table" role="presentation">
 					<tr id="setting11">
 						<th scope="row"><label for="flickrembedpro_flickraccount">[11] Your Flickr account</label></th>
