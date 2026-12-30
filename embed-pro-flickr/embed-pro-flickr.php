@@ -511,6 +511,23 @@ https://www.flickr.com/photos/197789480@N05/52722444862
 	}
 
 
+	/* Returns how wide an image is compared to its longest side: 1 for landscape and square images, less for upright ones.
+	   For example, 0.45 for 361 x 800. Returns 1 when the size is unknown */
+	function flickrembedpro_get_width_ratio( $image ) {
+		// Option [52] removes the width and height, and keeps them in this attribute
+		$size   = explode( 'x', $image->getAttribute('data-fep-size') );
+		$width  = 2 === count( $size ) ? $size[0] : $image->getAttribute('width');
+		$height = 2 === count( $size ) ? $size[1] : $image->getAttribute('height');
+		$image->removeAttribute('data-fep-size');
+
+		// Only pixels can be compared, unlike "100%" or "auto"
+		if ( ! preg_match( '/^\s*\d+(px)?\s*$/i', $width ) || ! preg_match( '/^\s*\d+(px)?\s*$/i', $height ) || (int) $width < 1 ) {
+			return 1;
+		}
+		return min( 1, (int) $width / max( 1, (int) $height ) );
+	}
+
+
 	/* Returns the URL of the 1024px version of a Flickr photo, or the same URL if Flickr doesn't have it */
 	function flickrembedpro_get_large_url( $src ) {
 		$host = wp_parse_url( $src, PHP_URL_HOST );
@@ -752,6 +769,9 @@ https://www.flickr.com/photos/197789480@N05/52722444862
 			# Find all images. This is a copy, as the live list could skip images while they are moved
 			$images = iterator_to_array($dom->getElementsByTagName('img'), false);
 
+			# Read the shape of the images now, as option [51] removes their width and height
+			$ratios = array_map('flickrembedpro_get_width_ratio', $images);
+
 			/* Process option [51], Wrap lone img tags in figure tags */ 
 			if ( get_option('flickrembedpro_wraploneimgtagsinfiguretags') ) {
 				$imageswrapped = 0;
@@ -843,7 +863,7 @@ https://www.flickr.com/photos/197789480@N05/52722444862
 
 				$imagessrcset = 0;
 				# Go through all the images
-				foreach ($images as $image) {
+				foreach ($images as $number => $image) {
 					
 					$src = $image->getAttribute('src');
 					$info = pathinfo($src);
@@ -866,7 +886,12 @@ https://www.flickr.com/photos/197789480@N05/52722444862
 					// Removes suffix if exists
 					$stem = $info['dirname'] . "/" . preg_replace('/_[a-zA-Z]$/', '', $info['filename']);
 					
-					$srcset = $stem .'_m.jpg 240w, '. $stem .'_n.jpg 320w, '. $stem .'_w.jpg 400w, '. $stem . '.jpg 500w, ' . $stem . '_z.jpg 640w, ' . $stem .'_c.jpg 800w, '. $stem .'_b.jpg 1024w';
+					// Flickr names its sizes after the longest side, but srcset needs the width: an upright photo of "800px" is narrower
+					$srcset = array();
+					foreach ( array( '_m' => 240, '_n' => 320, '_w' => 400, '' => 500, '_z' => 640, '_c' => 800, '_b' => 1024 ) as $suffix => $longest ) {
+						$srcset[] = $stem . $suffix . '.jpg ' . max( 1, (int) round( $longest * $ratios[ $number ] ) ) . 'w';
+					}
+					$srcset = implode( ', ', $srcset );
 
 					$image->setAttribute('sizes', $srcsizes);
 					$image->setAttribute('srcset', $srcset);
@@ -907,6 +932,16 @@ https://www.flickr.com/photos/197789480@N05/52722444862
 				$escaped = esc_attr($atts['id']);
 				$capid = 'id="figcaption_'. $escaped . '" ';
 				$id = 'id="' . $escaped . '" aria-labelledby="figcaption_' . $escaped . '" ';
+			}
+
+			// Option [6] needs the shape of the image, so keep its width and height before they are removed
+			if ( get_option('flickrembedpro_addsrcsetandsizes') ) {
+				$content = preg_replace_callback('/<img(?=\s)[^>]*>/i', function( $img ) {
+					if ( preg_match('/\swidth\s*=\s*[\'"]?\s*(\d+)(?:px)?\s*[\'"\s\/>]/i', $img[0], $width) && preg_match('/\sheight\s*=\s*[\'"]?\s*(\d+)(?:px)?\s*[\'"\s\/>]/i', $img[0], $height) ) {
+						return '<img data-fep-size="' . $width[1] . 'x' . $height[1] . '"' . substr($img[0], 4);
+					}
+					return $img[0];
+				}, $content);
 			}
 
 			// Replace width with width 100%

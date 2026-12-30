@@ -92,6 +92,7 @@ This plugin works with photos hosted on Flickr.
 = Unreleased =
 * New: Flickr photo picker, a block to browse your public Flickr photos and albums and insert one or several photos
 * New options [11] and [12]: your Flickr account and API key, for the photo picker
+* Fixed upright photos looking soft with option [6]: their widths in `srcset` were too large, so browsers chose a file that was too small
 
 = 1.1 (20261227) =
 * Tested with WordPress 7.2
