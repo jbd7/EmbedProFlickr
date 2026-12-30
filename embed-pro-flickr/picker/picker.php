@@ -149,7 +149,9 @@
 
 		// The account can be an address, the last part of an address, an id, or a user name, which can have spaces
 		$alias = preg_match( '~flickr\.com/(?:photos|people)/([^/?#]+)~i', $account, $found ) ? rawurldecode( $found[1] ) : $account;
-		$answer = flickrembedpro_picker_ask_flickr( 'flickr.urls.lookupUser', array( 'url' => 'https://www.flickr.com/photos/' . rawurlencode( $alias ) . '/' ) );
+		// Flickr does not recognise an id such as 12345678@N00 when its @ is encoded
+		$address = 'https://www.flickr.com/photos/' . str_replace( '%40', '@', rawurlencode( $alias ) ) . '/';
+		$answer  = flickrembedpro_picker_ask_flickr( 'flickr.urls.lookupUser', array( 'url' => $address ) );
 		if ( is_wp_error( $answer ) && 'flickrembedpro_refused' === $answer->get_error_code() ) {
 			$answer = flickrembedpro_picker_ask_flickr( 'flickr.people.findByUsername', array( 'username' => $alias ) );
 		}
