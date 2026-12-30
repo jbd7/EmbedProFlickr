@@ -60,6 +60,8 @@
 		register_setting( 'flickrembedpro_plugin_options', 'flickrembedpro_flickrsizes', $sizes );
 		register_setting( 'flickrembedpro_plugin_options', 'flickrembedpro_insertflickrpagelinkincaption', array( 'type' => 'string', 'sanitize_callback' => 'flickrembedpro_sanitize_caption_choice' ) );
 
+		register_setting( 'flickrembedpro_plugin_options', 'flickrembedpro_photowidth', array( 'type' => 'string', 'sanitize_callback' => 'flickrembedpro_sanitize_width_choice' ) );
+
 		register_setting( 'flickrembedpro_plugin_options', 'flickrembedpro_wraploneimgtagsinfiguretags', $checkbox );
 		register_setting( 'flickrembedpro_plugin_options', 'flickrembedpro_responsifycaptionshortcodes', $checkbox );
 		register_setting( 'flickrembedpro_plugin_options', 'flickrembedpro_wordpresssizes', $sizes );
@@ -81,6 +83,11 @@
 
 	// Option [5] is a choice between 0 and 2
 	function flickrembedpro_sanitize_caption_choice( $value ) {
+		return ( is_scalar( $value ) && in_array( (string) $value, array( '1', '2' ), true ) ) ? (string) $value : '0';
+	}
+
+	// Option [8] is a choice between 0 and 2
+	function flickrembedpro_sanitize_width_choice( $value ) {
 		return ( is_scalar( $value ) && in_array( (string) $value, array( '1', '2' ), true ) ) ? (string) $value : '0';
 	}
 
@@ -130,9 +137,10 @@
 			return;
 		}
 
-		/* Options [2] and [5] are shown as "No" as long as they have never been saved */
+		/* Options [2], [5] and [8] are shown as "No" as long as they have never been saved */
 		$jpg_choice     = flickrembedpro_sanitize_jpg_choice( get_option('flickrembedpro_replacehyperlinkedflickrpagewithjpg') );
 		$caption_choice = flickrembedpro_sanitize_caption_choice( get_option('flickrembedpro_insertflickrpagelinkincaption') );
+		$width_choice   = flickrembedpro_sanitize_width_choice( get_option('flickrembedpro_photowidth') );
 		?>
 
 		<div class="wrap flickrembedpro-settings">
@@ -211,7 +219,7 @@
 				</table>
 
 				<h2>All Flickr images</h2>
-				<p>For every blog with Flickr photos. Options [6] and [7] change every Flickr image in the content of posts and pages, whether it is in a block or not.</p>
+				<p>For every blog with Flickr photos. Options [6] and [7] change every Flickr image in the content of posts and pages, whether it is in a block or not. Option [8] changes those in blocks, and in old posts with options [51] and [52].</p>
 				<table class="form-table" role="presentation">
 					<tr id="setting06">
 						<th scope="row">[6] Responsive images</th>
@@ -228,6 +236,19 @@
 							<input type="text" class="large-text code" id="flickrembedpro_flickrsizes" name="flickrembedpro_flickrsizes" placeholder="100vw" value="<?php echo esc_attr( get_option('flickrembedpro_flickrsizes') ); ?>" />
 							<p class="description">Only used with <a href="#setting06">option [6]</a>. Tells browsers how wide the images are in your layout. If you are not sure, leave it blank: <code>100vw</code>, the full width of the screen, is then used. Images are sharp, but can be heavier than needed.</p>
 							<p class="description">Examples: <code>(max-width: 390px) 320px, (max-width: 900px) 500px, (max-width: 1080px) 640px, 800px</code> or <code>(max-width: 30em) 100vw, (max-width: 50em) 50vw, calc(33vw - 100px)</code></p>
+						</td>
+					</tr>
+					<tr id="setting08">
+						<th scope="row">[8] Width of the photos</th>
+						<td>
+							<fieldset>
+								<legend class="screen-reader-text"><span>[8] Width of the photos</span></legend>
+								<label><input type="radio" name="flickrembedpro_photowidth" value="0" <?php checked( '0', $width_choice ); ?> /> Let the theme decide</label><br>
+								<label><input type="radio" name="flickrembedpro_photowidth" value="1" <?php checked( '1', $width_choice ); ?> /> As wide as the text, but upright photos fit the window, up to 800px high, and are centered</label><br>
+								<label><input type="radio" name="flickrembedpro_photowidth" value="2" <?php checked( '2', $width_choice ); ?> /> As wide as the text, upright photos too</label>
+							</fieldset>
+							<p class="description">Gives the same look to Flickr photos in Flickr Embed blocks, in Image blocks, and in old posts changed by options <a href="#setting51">[51] and [52]</a>. In old posts, upright photos are always as wide as the text. Photos in a gallery, aligned left or right, or with a size chosen in the editor are not changed.</p>
+							<p class="description">Use it with <a href="#setting06">option [6]</a>, so that large photos stay sharp. The editor shows upright photos as wide as the text.</p>
 						</td>
 					</tr>
 				</table>
@@ -395,14 +416,26 @@ https://www.flickr.com/photos/197789480@N05/52722444862
 				add_filter( 'embed_oembed_html', 'flickrembedpro_flickr_oembed_load', 24, 4 );
 			}
 
-			/* Options [5], [6] (using option [7]) and [51] change the_content */
+			/* Options [5], [6] (using option [7]), [8] and [51] change the_content */
+			$photowidth = flickrembedpro_sanitize_width_choice( get_option('flickrembedpro_photowidth') );
 			if ( get_option('flickrembedpro_insertflickrpagelinkincaption')
+				|| '0' !== $photowidth
 				|| get_option('flickrembedpro_addsrcsetandsizes')
 				|| get_option('flickrembedpro_wraploneimgtagsinfiguretags') ) {
 				flickrembedpro_consolelog("Activating changes to images in the content");
 				add_filter( 'the_content', 'flickrembedpro_parse_img_thecontent', 24 );
 			}
 			
+			/* Option [8] also needs styles. Printed after those of the theme */
+			if ( '0' !== $photowidth ) {
+				add_action( 'wp_enqueue_scripts', 'flickrembedpro_enqueue_width_styles', 99 );
+			}
+
+			/* Option [6] needs a protection against a change made later by WordPress */
+			if ( get_option('flickrembedpro_addsrcsetandsizes') ) {
+				add_filter( 'wp_content_img_tag', 'flickrembedpro_remove_auto_sizes' );
+			}
+
 			/* Activates option [52] */				
 			if ( get_option('flickrembedpro_responsifycaptionshortcodes') ) {
 				flickrembedpro_consolelog("Activating Responsify Caption shortcodes");
@@ -750,7 +783,79 @@ https://www.flickr.com/photos/197789480@N05/52722444862
 	}
 
 
-	/* Module for options [5], [6], [7], [51] */
+	/* Module for option [6]. With block themes, WordPress adds "auto" to the "sizes" of images loaded late, after this plugin has run.
+	   Browsers then show images without a height, such as those of options [51] and [52], with a height of 1500px */
+	function flickrembedpro_remove_auto_sizes( $img ) {
+		if ( false === strpos( $img, 'fep-responsified' ) ) {
+			return $img;
+		}
+		return preg_replace( '/(\ssizes=["\'])auto\s*,\s*/i', '$1', $img );
+	}
+
+
+	/* Module for option [8]. Prints the only styles of the plugin that visitors receive, inside the page to avoid loading a file.
+	   This is the single place that decides how Flickr photos fill the text column. The theme decides the width of the column */
+	function flickrembedpro_enqueue_width_styles() {
+		$css = '
+			figure.fep-fill, figure.fep-fill > figcaption, figure.fep-fill a:has(> img), figure.fep-fill img { display: block; }
+			figure.fep-fill img { width: 100%; max-width: 100%; height: auto; }
+			/* Upright photos fit the window: 140px are kept for the header of the theme and the caption, and a theme can set --fep-max-height.
+			   The width is this height multiplied by the shape of the photo. The figure gets it, so that the caption is as wide as the photo */
+			figure.fep-upright { width: min(100%, calc(var(--fep-max-height, min(800px, 100vh - 140px)) * var(--fep-ratio))); margin-left: auto; margin-right: auto; }
+		';
+		wp_register_style( 'flickrembedpro_width', false, array(), (string) filemtime( __FILE__ ) );
+		wp_enqueue_style( 'flickrembedpro_width' );
+		wp_add_inline_style( 'flickrembedpro_width', $css );
+	}
+
+
+	add_action( 'enqueue_block_assets', 'flickrembedpro_enqueue_editor_width_styles' );
+	/* Module for option [8], in the editor. It already shows Flickr Embed blocks as wide as the text, so only Image blocks need this.
+	   The classes above don't exist there, as they are added when a post is served */
+	function flickrembedpro_enqueue_editor_width_styles() {
+		if ( ! is_admin() || '0' === flickrembedpro_sanitize_width_choice( get_option('flickrembedpro_photowidth') ) ) {
+			return;
+		}
+		wp_register_style( 'flickrembedpro_editor_width', false, array(), (string) filemtime( __FILE__ ) );
+		wp_enqueue_style( 'flickrembedpro_editor_width' );
+		wp_add_inline_style( 'flickrembedpro_editor_width', '.wp-block-image:not(.is-resized, .alignleft, .alignright, .wp-block-gallery *) img[src*="flickr.com"] { width: 100%; height: auto; }' );
+	}
+
+
+	/* Module for option [8]. Marks the figure around a photo with the classes used by the styles above. Returns true if it did */
+	function flickrembedpro_mark_width( $image, $ratio ) {
+		$figure = $image->parentNode;
+		while ( $figure && ! flickrembedpro_is_tag( $figure, 'figure' ) ) {
+			$figure = $figure->parentNode;
+		}
+		if ( ! $figure ) {
+			return false;
+		}
+		// A gallery places its photos itself, and a size or a side chosen in the editor is kept
+		$classes = preg_split( '/\s+/', $figure->getAttribute('class') );
+		if ( array_intersect( $classes, array( 'wp-block-gallery', 'alignleft', 'alignright', 'is-resized' ) ) ) {
+			return false;
+		}
+		for ( $parent = $figure->parentNode; $parent; $parent = $parent->parentNode ) {
+			if ( $parent instanceof DOMElement && preg_match( '/(^|\s)(wp-block-)?gallery(\s|$)/', $parent->getAttribute('class') ) ) {
+				return false;
+			}
+		}
+
+		$classes[] = 'fep-fill';
+		// Upright photos of old posts, wrapped by options [51] and [52], stay as wide as the text
+		$is_legacy = array_intersect( $classes, array( 'img-fep-legacy', 'wp-caption-fep-legacy' ) );
+		if ( $ratio < 1 && ! $is_legacy && '1' === flickrembedpro_sanitize_width_choice( get_option('flickrembedpro_photowidth') ) ) {
+			$classes[] = 'fep-upright';
+			// number_format() always writes a dot, unlike a conversion to text in old PHP versions with some languages
+			$figure->setAttribute( 'style', '--fep-ratio: ' . number_format( $ratio, 4, '.', '' ) . '; ' . $figure->getAttribute('style') );
+		}
+		$figure->setAttribute( 'class', trim( implode( ' ', $classes ) ) );
+		return true;
+	}
+
+
+	/* Module for options [5], [6], [7], [8], [51] */
 	if ( ! function_exists('flickrembedpro_parse_img_thecontent') ) {
 		function flickrembedpro_parse_img_thecontent( $content ) {
 			// Source: https://wordpress.stackexchange.com/questions/174582/always-use-figure-for-post-images			
@@ -904,6 +1009,18 @@ https://www.flickr.com/photos/197789480@N05/52722444862
 				flickrembedpro_consolelog("Responsify Flickr completed, performed " . $imagessrcset . " replacements");
 			}
 
+
+			/* Process option [8], Width of the photos */
+			if ( '0' !== flickrembedpro_sanitize_width_choice( get_option('flickrembedpro_photowidth') ) ) {
+				$imagesmarked = 0;
+				foreach ( $images as $number => $image ) {
+					if ( false !== stripos( $image->getAttribute('src'), 'flickr.com' ) && flickrembedpro_mark_width( $image, $ratios[ $number ] ) ) {
+						$imagesmarked++;
+					}
+				}
+				flickrembedpro_consolelog("Width of the photos completed, performed " . $imagesmarked . " replacements");
+			}
+
 			return flickrembedpro_save_html($dom);
 		}
 	}
@@ -934,7 +1051,8 @@ https://www.flickr.com/photos/197789480@N05/52722444862
 				$id = 'id="' . $escaped . '" aria-labelledby="figcaption_' . $escaped . '" ';
 			}
 
-			// Option [6] needs the shape of the image, so keep its width and height before they are removed
+			// Option [6] needs the shape of the image, so keep its width and height before they are removed. Option [8] always
+			// makes these photos as wide as the text, and does not need it
 			if ( get_option('flickrembedpro_addsrcsetandsizes') ) {
 				$content = preg_replace_callback('/<img(?=\s)[^>]*>/i', function( $img ) {
 					if ( preg_match('/\swidth\s*=\s*[\'"]?\s*(\d+)(?:px)?\s*[\'"\s\/>]/i', $img[0], $width) && preg_match('/\sheight\s*=\s*[\'"]?\s*(\d+)(?:px)?\s*[\'"\s\/>]/i', $img[0], $height) ) {

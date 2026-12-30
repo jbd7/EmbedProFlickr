@@ -36,6 +36,7 @@ Plugin features:
 *  Make Flickr images responsive with `srcset` and `sizes` attributes, just like native WordPress images, improving the website loading time while serving better images to visitors. 
 *  Replace the hyperlinked Flickr page with the JPG image
 *  Wrap lone `<img>` tags inside `<figure>` tags
+*  Make Flickr photos as wide as your text, in new and old posts, whatever the theme
 *  Responsify caption shortcodes with fixed width, used in older version of WordPress
 *  Browse your Flickr photos and albums in the block editor, and insert one or several photos (WordPress 6.3 or later)
 
@@ -44,7 +45,7 @@ Plugin characteristics:
 
 *  Does NOT create new image sizes
 *  Does NOT modify your posts. Besides its settings, it only saves, for up to a month, whether Flickr has the 1024px version of a photo and the id of your Flickr account (transients). For debugging purposes, it can refresh the cached oEmbed meta_keys in `wp_postmeta`, which WordPress usually keeps without limit
-*  Lightweight (two PHP files, and nothing to load for your visitors)
+*  Lightweight (two PHP files, and no file to load for your visitors)
 *  Has no visible component on the front end
 *  Does not increase the site response time, provided a caching plugin is used
 
@@ -92,7 +93,9 @@ This plugin works with photos hosted on Flickr.
 = Unreleased =
 * New: Flickr photo picker, a block to browse your public Flickr photos and albums and insert one or several photos
 * New options [11] and [12]: your Flickr account and API key, for the photo picker
+* New option [8]: Flickr photos as wide as the text, with a choice for upright photos. Off by default
 * Fixed upright photos looking soft with option [6]: their widths in `srcset` were too large, so browsers chose a file that was too small
+* Fixed old photos shown 1500px high with option [6] in block themes, when options [51] or [52] had removed their height
 
 = 1.1 (20261227) =
 * Tested with WordPress 7.2
